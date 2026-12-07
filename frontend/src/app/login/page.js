@@ -1,16 +1,21 @@
+
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import styles from "./page.module.css";
 import API_BASE_URL from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 
 export default function LoginPage() {
+  const router = useRouter();
+
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+
   const { refreshUser } = useAuth();
 
   const handleLogin = async (e) => {
@@ -41,11 +46,24 @@ export default function LoginPage() {
         throw new Error(data.message || "Login failed");
       }
 
-      setMessage(data.message || "Login successful!");
-      await refreshUser();
-      
+      const loggedInUser = await refreshUser();
+
+      if (!loggedInUser) {
+        throw new Error("Login successful, but user details could not be loaded.");
+      }
+
       setPassword("");
 
+      // Redirect according to user role
+    const role = loggedInUser.role?.toLowerCase();
+
+if (role === "homeowner" || role === "investor") {
+  router.replace("/dashboard");
+} else if (role === "admin") {
+  throw new Error("Admin dashboard is not available yet.");
+} else {
+  throw new Error("Invalid user role. Please contact support.");
+}
     } catch (error) {
       setMessage(error.message || "Something went wrong");
     } finally {
@@ -100,7 +118,7 @@ export default function LoginPage() {
           {message && (
             <p
               style={{
-                color: message.includes("successful") ? "green" : "red",
+                color: "red",
               }}
             >
               {message}
