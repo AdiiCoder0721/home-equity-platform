@@ -1,5 +1,6 @@
 
 const express = require("express");
+const cors = require("cors");
 const errorMiddleware = require("./middlewares/errorMiddleware");
 const authRoutes = require("./modules/auth/auth.routes");
 const cookieParser = require("cookie-parser");
@@ -7,6 +8,12 @@ const propertyRoutes = require("./modules/properties/property.routes");
 const app = express();
 
 // Middleware
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+  })
+);
 app.use(express.json());
 app.use(cookieParser());
 
